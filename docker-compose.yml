@@ -139,8 +139,8 @@ services:
   proxy:
     image: nginx:alpine
     ports:
-      - "${HTTP_PORT:-80}:80"
-      - "${HTTPS_PORT:-443}:443"
+      - "${PROXY_BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-80}:80"
+      - "${PROXY_BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-443}:443"
     volumes:
       - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./.secrets/certs:/etc/ssl/certs:ro

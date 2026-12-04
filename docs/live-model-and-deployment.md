@@ -26,7 +26,7 @@ Rebuild/restart the API and worker after changing model configuration. The platf
 
 ## Deployment requirements
 
-Use a host that can run the complete stack: Next.js, FastAPI, PostgreSQL with pgvector, Redis, and Python worker processes. A static-only host is insufficient. The supplied Compose configuration binds the web port only to localhost for local development and does not expose database, Redis, or API ports.
+Use a host that can run the complete stack: Next.js, FastAPI, PostgreSQL with pgvector, Redis, and Python worker processes. A static-only host is insufficient. Compose publishes the proxy on loopback by default and leaves the database, Redis, and API on its private network. If Nginx is the public entry point, set `PROXY_BIND_ADDRESS` to the intended host interface and configure the firewall and certificates for that host.
 
 Before a public deployment:
 

@@ -25,7 +25,7 @@ def install_onboarding_routes(app, current_user, rate_limit):
     def workspaces(user=Depends(current_user)):
         require_founder(user)
         with auth_db() as conn:
-            rows = conn.execute('SELECT * FROM public.founder_workspaces(%s)', (user['id'],)).fetchall()
+            rows = conn.execute('SELECT * FROM auth_private.founder_workspaces(%s)', (user['id'],)).fetchall()
         return {'workspaces': rows}
 
     @app.get('/api/internal/onboarding/{tenant_id}')
@@ -44,9 +44,9 @@ def install_onboarding_routes(app, current_user, rate_limit):
         require_founder(user)
         rate_limit('onboarding:' + str(user['id']), 60, 60)
         with scoped(tenant_id) as conn:
-            tenant = conn.execute('SELECT id FROM tenants WHERE id=%s FOR UPDATE', (tenant_id,)).fetchone()
+            tenant = conn.execute('SELECT id FROM tenants WHERE id=%s', (tenant_id,)).fetchone()
             if not tenant: raise HTTPException(404, 'Workspace not found')
-            old = conn.execute('SELECT * FROM tenant_onboarding WHERE tenant_id=%s FOR UPDATE', (tenant_id,)).fetchone()
+            old = conn.execute('SELECT items,version FROM tenant_onboarding WHERE tenant_id=%s', (tenant_id,)).fetchone()
             if body.version != (old['version'] if old else 0):
                 raise HTTPException(409, 'Someone updated this checklist. Reload it before saving.')
             items = {key: value.model_dump(mode='json') for key, value in body.items.items()}
@@ -56,10 +56,13 @@ def install_onboarding_routes(app, current_user, rate_limit):
             if items.get('vendor_health',{}).get('status')=='done':
                 checked=conn.execute("SELECT 1 FROM vendor_installations WHERE vendor='zendesk' AND status='read_check_passed' AND revoked_at IS NULL LIMIT 1").fetchone()
                 if not checked: raise HTTPException(422,'A successful Zendesk account read check is required to complete this item')
-            conn.execute('''INSERT INTO tenant_onboarding(tenant_id,items,notes,updated_by,version)
+            saved = conn.execute('''INSERT INTO tenant_onboarding(tenant_id,items,notes,updated_by,version)
                 VALUES(%s,%s,%s,%s,%s) ON CONFLICT(tenant_id) DO UPDATE SET items=EXCLUDED.items,
-                notes=EXCLUDED.notes,updated_by=EXCLUDED.updated_by,version=EXCLUDED.version,updated_at=now()''',
-                (tenant_id, Jsonb(items), body.notes, user['id'], body.version+1))
+                notes=EXCLUDED.notes,updated_by=EXCLUDED.updated_by,version=EXCLUDED.version,updated_at=now()
+                WHERE tenant_onboarding.version=%s RETURNING version''',
+                (tenant_id, Jsonb(items), body.notes, user['id'], body.version+1, body.version)).fetchone()
+            if not saved:
+                raise HTTPException(409, 'Someone updated this checklist. Reload it before saving.')
             # Notes are internal: only change counts enter the ordinary tenant audit feed.
             before = old['items'] if old else {}
             changed = sorted(k for k in set(before) | set(items) if before.get(k) != items.get(k))
