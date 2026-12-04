@@ -14,6 +14,9 @@ def test_founder_notes_conflict_and_audit_redaction(client,database):
     with psycopg.connect(database['url']) as admin:
         admin.execute('INSERT INTO auth_private.platform_founders(user_id) VALUES(%s)',(database['owner'],))
     tenant=str(database['tenant']);url='/api/internal/onboarding/'+tenant
+    workspaces=client.get('/api/internal/onboarding/workspaces')
+    assert workspaces.status_code==200
+    assert tenant in {workspace['id'] for workspace in workspaces.json()['workspaces']}
     assert client.get(url).json()['checklist']['version']==0
     body={'version':0,'items':{'discovery':{'status':'done','date':'2026-09-26','note':'private-interview-note'}},'notes':'private-founder-note'}
     assert client.put(url,json=body).status_code==200

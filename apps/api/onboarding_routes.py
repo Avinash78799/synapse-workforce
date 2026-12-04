@@ -25,7 +25,7 @@ def install_onboarding_routes(app, current_user, rate_limit):
     def workspaces(user=Depends(current_user)):
         require_founder(user)
         with auth_db() as conn:
-            rows = conn.execute('SELECT * FROM public.founder_workspaces(%s)', (user['id'],)).fetchall()
+            rows = conn.execute('SELECT * FROM auth_private.founder_workspaces(%s)', (user['id'],)).fetchall()
         return {'workspaces': rows}
 
     @app.get('/api/internal/onboarding/{tenant_id}')
