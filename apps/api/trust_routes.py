@@ -7,6 +7,9 @@ TOOLS = {
     'payment.refund': 'Refund a verified duplicate payment', 'payment.retry': 'Retry an eligible payment',
     'ticket.escalate': 'Refer the ticket to a person', 'helpdesk.escalate': 'Refer the ticket to a person',
     'operations.inspect': 'Review operational records', 'inventory.reorder': 'Request more stock',
+    'operations.escalate': 'Escalate an operations issue',
+    'shipment.follow_up': 'Follow up on a shipment',
+    'task.create': 'Create a follow-up task',
     'shipment.alert': 'Flag a delivery problem',
     'ticket.update': 'Update the support ticket',
 }
