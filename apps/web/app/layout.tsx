@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Workforce — Agent control plane',
+  title: 'Synapse Workforce',
   description: 'Run and govern your Operations and Customer Support agents.',
 };
 

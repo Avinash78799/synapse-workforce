@@ -1,0 +1,28 @@
+.app-shell, .login { background: #f8f5ed; }
+.app-shell .sidebar { --sidebar: #263c32; }
+.sidebar .brand { font-size: 22px; margin-bottom: 24px; }
+.sidebar .brand-mark, .login-brand .brand-mark { background: #e2cfad; color: #263c32; border-radius: 4px; padding: 0; }
+.sidebar .workspace { margin-bottom: 17px; }
+.sidebar .workspace > div:last-child { min-width: 0; }
+.sidebar .workspace strong { overflow-wrap: anywhere; }
+.sidebar nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.workspace-tools .nav-item { margin: 0; padding-block: 8px; }
+.more-nav { margin-top: 8px; }
+.workspace-tools { border-top: 1px solid #466052; margin-top: 5px; padding-top: 6px; }
+.workspace-tools[hidden] { display: none; }
+.topbar .mobile-logout { display: none; }
+.login .login-card { border-radius: 5px; box-shadow: 6px 6px 0 #e2d7c5; }
+.login .login-card h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+
+@media (max-width: 950px) {
+  .sidebar .brand { font-size: 0; }
+  .topbar .mobile-logout { display: inline-grid; place-items: center; }
+}
+
+@media (max-width: 650px) {
+  .sidebar .brand { display: none; }
+  .sidebar nav { overflow: visible; }
+  .sidebar .nav-item { margin-top: 0; }
+  .workspace-tools { position: absolute; inset: auto 8px 67px; max-height: min(65dvh, 460px); overflow-y: auto; padding: 8px; margin: 0; border: 1px solid #466052; border-radius: 10px; background: #263c32; box-shadow: 0 8px 24px #0c261b50; }
+  .workspace-tools .nav-item { width: 100%; justify-content: flex-start; gap: 9px; padding: 10px; font-size: 13px; }
+}
