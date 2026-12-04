@@ -29,6 +29,24 @@ const nav=[{name:'Trust Dashboard',icon:ShieldCheck},{name:'Internal onboarding'
   {name:'Privacy',icon:ShieldCheck},{name:'Reconciliation',icon:ShieldOff},{name:'Model budget',icon:Activity},{name:'Simulation',icon:FlaskConical},{name:'Evaluations',icon:ListChecks},{name:'Audit log',icon:Layers3}];
 const primaryNav = ['Trust Dashboard', 'Workforce', 'Run console', 'Approvals'];
 const navLabels: Record<string, string> = { Workforce: 'Assistants', 'Run console': 'Runs' };
+const sectionDescriptions: Record<string, string> = {
+  'Trust Dashboard': 'See which actions need your decision and what your assistants have already done.',
+  Workforce: 'Choose an assistant, see what it can do, and start a run.',
+  'Run console': 'See what you asked each assistant to do and how each step turned out.',
+  Approvals: 'Read each proposed action and decide whether it can go ahead.',
+  'Internal onboarding': 'Track setup and readiness for client workspaces.',
+  'Vendor connections': 'Set up and check access to your Zendesk account.',
+  Integrations: 'Set up the tools and records your sandbox workflows use.',
+  Webhooks: 'Let another system trigger a workflow by sending a signed event.',
+  'Developer access': 'Manage API keys for systems that submit or check runs.',
+  Team: 'Invite people to this workspace and choose their role.',
+  Privacy: 'Review consent and manage requests about customer data.',
+  Reconciliation: 'Investigate actions whose outcomes could not be confirmed.',
+  'Model budget': 'See how much the assistants use and how much budget remains.',
+  Simulation: 'Browse the fictional business records that an assistant can access.',
+  Evaluations: 'Run repeatable checks to see how your policies behave.',
+  'Audit log': 'Inspect and export a record of workspace events.',
+};
 const human=(s:string)=>s.replaceAll('_',' ').replaceAll('.',' · ');
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n/100);
 const time=(s:string)=>new Date(s).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
@@ -110,9 +128,9 @@ export default function WorkspaceConsole(){
     <main className="content">
       {error&&<div className="banner error" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
       {notice&&<div className="banner success" role="status"><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Dismiss notification"><X size={16}/></button></div>}
-      <div className="page-heading"><div><h1>{sectionLabel}</h1><p>{section==='Workforce'?'Zendesk ticket triage for small ecommerce teams. Live actions remain gated.':section==='Approvals'?'Review the actions that need your judgment.':section==='Run console'?'Follow each workflow from objective to verified outcome.':section==='Simulation'?'Inspect the business records your selected agent can access.':section==='Evaluations'?'Measure policy behavior against a repeatable set of cases.':section==='Reconciliation'?'Review uncertain outcomes against provider evidence.':section==='Model budget'?'Track recorded usage and available dispatch capacity.':'A traceable record of decisions, actions, and outcomes.'}</p></div>{['Workforce','Run console'].includes(section)&&canRun&&<button className="button primary" onClick={()=>openRun()}><Plus size={18}/> New run</button>}</div>
+      <div className="page-heading"><div><h1>{sectionLabel}</h1><p>{sectionDescriptions[section]}</p></div>{['Workforce','Run console'].includes(section)&&canRun&&<button className="button primary" onClick={()=>openRun()}><Plus size={18}/> New run</button>}</div>
       {!data?<div className="panel"><Empty icon={<Database/>} title="Connecting to your workspace">{error?'Make sure the API, PostgreSQL, and Redis are running.':'Loading your agents and activity…'}</Empty><button className="button retry" onClick={()=>act(refresh)}>Retry connection</button></div>:<>
-      {section==='Trust Dashboard'&&<TrustPanel api={api} onApprovals={()=>setSection('Approvals')}/>}
+      {section==='Trust Dashboard'&&<TrustPanel api={api} onApprovals={()=>setSection('Approvals')} onAssistants={()=>setSection('Workforce')} onRuns={()=>setSection('Run console')} onRun={showRun}/>}
       {section==='Internal onboarding'&&founder&&<OnboardingChecklist api={api}/>}
       {section==='Workforce'&&<>
         <section className="metrics-grid" aria-label="Measured workspace activity">{[

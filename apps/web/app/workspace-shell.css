@@ -1,14 +1,23 @@
-.app-shell, .login { background: #f8f5ed; }
-.app-shell .sidebar { --sidebar: #263c32; }
+.app-shell, .login { background: #f7f5fb; }
+.app-shell { --ink: #28203d; --muted: #625971; --line: #e5def1; --green: #522c9e; --lime: #dccdff; --surface: #f7f5fb; }
+.app-shell .sidebar { --sidebar: #241938; color: #eee7fa; }
+.app-shell .sidebar .nav-item { color: #e2d7f4; }
+.app-shell .sidebar .nav-item:hover, .app-shell .sidebar .nav-item.selected { color: #fff; background: #473364; }
+.app-shell .sidebar .nav-item.selected svg { color: #e0cfff; }
+.app-shell .sidebar .workspace, .app-shell .sidebar .profile { border-color: #57456f; }
+.app-shell .sidebar .workspace-icon { background: #473364; border-color: #665078; color: #fff; }
+.app-shell .topbar .environment { background: #f1eafb; color: #56328e; border-color: #e1d5f3; }
+.app-shell .button.primary { background: #522c9e; color: #fff; }
+.app-shell .button.primary:hover { background: #40227e; }
 .sidebar .brand { font-size: 22px; margin-bottom: 24px; }
-.sidebar .brand-mark, .login-brand .brand-mark { background: #e2cfad; color: #263c32; border-radius: 4px; padding: 0; }
+.sidebar .brand-mark, .login-brand .brand-mark { background: #dccdff; color: #392260; border-radius: 7px; padding: 0; }
 .sidebar .workspace { margin-bottom: 17px; }
 .sidebar .workspace > div:last-child { min-width: 0; }
 .sidebar .workspace strong { overflow-wrap: anywhere; }
 .sidebar nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .workspace-tools .nav-item { margin: 0; padding-block: 8px; }
 .more-nav { margin-top: 8px; }
-.workspace-tools { border-top: 1px solid #466052; margin-top: 5px; padding-top: 6px; }
+.workspace-tools { border-top: 1px solid #57456f; margin-top: 5px; padding-top: 6px; }
 .workspace-tools[hidden] { display: none; }
 .topbar .mobile-logout { display: none; }
 .login .login-card { border-radius: 5px; box-shadow: 6px 6px 0 #e2d7c5; }
@@ -23,6 +32,6 @@
   .sidebar .brand { display: none; }
   .sidebar nav { overflow: visible; }
   .sidebar .nav-item { margin-top: 0; }
-  .workspace-tools { position: absolute; inset: auto 8px 67px; max-height: min(65dvh, 460px); overflow-y: auto; padding: 8px; margin: 0; border: 1px solid #466052; border-radius: 10px; background: #263c32; box-shadow: 0 8px 24px #0c261b50; }
+  .workspace-tools { position: absolute; inset: auto 8px 67px; max-height: min(65dvh, 460px); overflow-y: auto; padding: 8px; margin: 0; border: 1px solid #57456f; border-radius: 10px; background: #241938; box-shadow: 0 8px 24px #24193850; }
   .workspace-tools .nav-item { width: 100%; justify-content: flex-start; gap: 9px; padding: 10px; font-size: 13px; }
 }
