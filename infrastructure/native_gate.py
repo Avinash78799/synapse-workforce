@@ -34,7 +34,8 @@ def main():
         with socket.socket() as sock:
             sock.bind(('127.0.0.1',0));http_port=sock.getsockname()[1]
         base=f'https://localhost:{port}'
-        env={**os.environ,'HTTPS_PORT':str(port),'HTTP_PORT':str(http_port),'WEB_ORIGIN':base,'SECURE_COOKIES':'true','MODEL_PROVIDER':'simulation'}
+        env={**os.environ,'HTTPS_PORT':str(port),'HTTP_PORT':str(http_port),'PROXY_BIND_ADDRESS':'127.0.0.1',
+             'WEB_ORIGIN':base,'SECURE_COOKIES':'true','MODEL_PROVIDER':'simulation'}
         def command(args,timeout=900):
             return subprocess.run(args,cwd=work,env=env,check=True,timeout=timeout,stdout=log,stderr=log)
         def compose(project,file,*args):
@@ -115,6 +116,8 @@ def main():
             finally:
                 # Only these newly-created, randomly named disposable stacks.
                 for project,file in [(name,'docker-compose.yml'),(name+'-tests','docker-compose.test.yml')]:
+                    if file == 'docker-compose.yml' and not (work/'.env').exists():
+                        continue
                     subprocess.run(compose(project,file,'logs','--no-color'),cwd=work,env=env,stdout=log,stderr=log,timeout=60)
                     subprocess.run(compose(project,file,'down','-v','--remove-orphans'),cwd=work,env=env,stdout=log,stderr=log,timeout=120)
                 (report_dir/'native-gate.json').write_text(json.dumps(report,indent=2)+'\n')
