@@ -74,6 +74,15 @@ def definition():
     return result
 
 
+def provision_workspace(body: Signup):
+    tenant_id, owner_id = uuid4(), uuid4()
+    with auth_db() as conn:
+        conn.execute('SELECT auth_private.provision_workspace(%s,%s,%s,%s,%s,%s,%s,%s)',
+            (tenant_id, owner_id, body.business_name, body.email.lower(), body.owner_name,
+             hash_password(body.password), body.category, Jsonb(definition())))
+    return tenant_id
+
+
 def owner(user):
     if user['role']!='owner': raise HTTPException(403,'Workspace owner required')
 
@@ -101,11 +110,8 @@ def install_client_routes(app,current_user,rate_limit):
     def signup(body:Signup,request:Request):
         if not options()['signup_enabled']: raise HTTPException(403,'Workspace signup is disabled on this deployment')
         rate_limit('signup:'+token_hash(request.client.host if request.client else 'unknown'),5,3600)
-        tenant_id,owner_id=uuid4(),uuid4()
         try:
-            with auth_db() as conn:
-                conn.execute('SELECT auth_private.provision_workspace(%s,%s,%s,%s,%s,%s,%s,%s)',
-                    (tenant_id,owner_id,body.business_name,body.email.lower(),body.owner_name,hash_password(body.password),body.category,Jsonb(definition())))
+            tenant_id = provision_workspace(body)
         except errors.UniqueViolation:
             raise HTTPException(409,'Unable to create this account. Use a different email or sign in.') from None
         return {'tenant_id':tenant_id,'mode':'sandbox','next':'Sign in and connect the sandbox systems in Integrations.'}

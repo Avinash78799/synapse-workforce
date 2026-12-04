@@ -21,6 +21,8 @@ def identity(name):
 
 
 def seed(profile='zendesk_ticket_triage'):
+    if os.environ.get('APP_ENV') == 'production':
+        raise RuntimeError('Demo account seeding is disabled in production mode')
     if profile not in ('zendesk_ticket_triage','legacy_regression'):
         raise ValueError('Unknown simulation profile')
     password = os.environ.get('SEED_PASSWORD')
