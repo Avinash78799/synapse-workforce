@@ -1,0 +1,30 @@
+# Apply after docker-compose.yml and docker-compose.prod.yml.
+# The host's HTTPS ingress proxies /api/* to the loopback listener.
+x-staging-runtime: &staging-runtime
+  MODEL_PROVIDER: simulation
+  COMMERCE_CONNECTOR: simulation
+  PAYMENT_CONNECTOR: simulation
+  HELPDESK_CONNECTOR: simulation
+  ZENDESK_OAUTH_ENABLED: "false"
+
+services:
+  api:
+    environment:
+      <<: *staging-runtime
+      WEB_ORIGIN: ${WEB_ORIGIN:?Set WEB_ORIGIN to the HTTPS Vercel staging origin}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+
+  worker:
+    environment:
+      <<: *staging-runtime
+
+  oauth-worker:
+    environment:
+      <<: *staging-runtime
+
+  web:
+    profiles: [compose-frontend]
+
+  proxy:
+    profiles: [compose-frontend]
