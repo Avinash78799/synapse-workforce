@@ -26,3 +26,9 @@ docker compose -p synapse-staging -f docker-compose.yml -f docker-compose.prod.y
 ```
 
 Put TLS ingress on the same host and forward `/api/*` to `127.0.0.1:8000`, keeping the path intact. Keep port 8000, PostgreSQL, and Redis off the public network. Confirm that `/api/health` works through HTTPS at the API hostname before setting `API_INTERNAL_URL` on Vercel. In the hosted workspace, the pilot owner can sign in, invite individual members, and load fictional data from Integrations.
+
+## Zero-cost pilot option
+
+Oracle's Always Free Linux Ampere A1 VM can host the Compose stack if there is capacity in the account's home region. Start with one `VM.Standard.A1.Flex` instance, 2 OCPUs and 8 GB of RAM, within the published Always Free allowance. Verify the Always Free eligibility of the instance and its boot storage before creating them. Use an ARM64 Linux image and your public SSH key. Oracle may reclaim idle free instances, so keep an independent backup. The base images used by the stack publish ARM64 images, but the hosted ARM64 deployment still needs a cold boot and a pilot approval smoke test. See [Oracle's current allowances and limitations](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm).
+
+For a personal, noncommercial pilot, the existing Vercel Hobby frontend can forward to the VM's HTTPS API. For use outside the Hobby terms, serve both the frontend and API on the same VM using the production Compose override and a TLS ingress. A domain purchase is optional for a pilot: Let's Encrypt supports certificates for eligible public IP addresses, with automatic renewal and a proxy reload required. See [Vercel Hobby terms](https://vercel.com/docs/plans/hobby) and [Let's Encrypt IP certificate setup](https://letsencrypt.org/2026/03/11/shorter-certs-certbot).
